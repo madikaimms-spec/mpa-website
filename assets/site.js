@@ -194,3 +194,46 @@
       }, DELAY);
     });
   })();
+
+  // Motion: scroll reveals, route flow, header shadow, number count-up (only when .motion is on)
+  (() => {
+    const root = document.documentElement;
+    window.mpaMotion = true;
+    const header = document.querySelector('header.site');
+    const onScroll = () => header && header.classList.toggle('scrolled', window.scrollY > 8);
+    onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+    if (!root.classList.contains('motion')) return;
+
+    // Route line: after it draws itself, keep it flowing from Madikai to the UAE
+    const path = document.querySelector('.route .path');
+    if (path) path.addEventListener('animationend', () => path.classList.add('flowing'), { once: true });
+
+    // Count up numbers like "1,500+" when they come into view
+    const countUp = (b) => {
+      const m = b.textContent.match(/^([\d,]+)(\+?)$/);
+      if (!m || b.dataset.counted) return;
+      b.dataset.counted = '1';
+      const end = Number(m[1].replace(/,/g, '')); if (end < 100 || (end >= 1900 && end <= 2100)) return;
+      const t0 = performance.now(), dur = 1200;
+      const fmt = (n) => n.toLocaleString('en-IN') + m[2];
+      const tick = (t) => { const k = Math.min(1, (t - t0) / dur); b.textContent = fmt(Math.round(end * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    };
+
+    const SEL = '.block h2, .block > .wrap > .lede, .facts > div, .pillars li, .mission .quote, .init, .tile, .bearer, .roll, .way, .contact-card, .gallery-grid figure, .events .event, .bearer-tabs';
+    const io = new IntersectionObserver((entries) => {
+      let i = 0;
+      entries.filter((e) => e.isIntersecting).forEach((e) => {
+        const el = e.target;
+        el.style.setProperty('--d', `${Math.min(i++, 6) * 70}ms`);
+        el.classList.add('in');
+        io.unobserve(el);
+        el.querySelectorAll('.facts b, b').forEach((b) => { if (el.matches('.facts > div')) countUp(b); });
+        setTimeout(() => el.style.removeProperty('--d'), 1200);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    const watch = () => document.querySelectorAll(SEL).forEach((el) => { if (!el.classList.contains('in') && !el.dataset.watched) { el.dataset.watched = '1'; io.observe(el); } });
+    watch();
+    // Office bearers and other content that arrives later
+    new MutationObserver(watch).observe(document.getElementById('main') || document.body, { childList: true, subtree: true });
+  })();

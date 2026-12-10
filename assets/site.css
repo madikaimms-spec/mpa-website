@@ -346,3 +346,86 @@
   .rot-img.on { opacity: 1; animation: rot-zoom 9s ease-out both; }
   @keyframes rot-zoom { from { transform: scale(1); } to { transform: scale(1.06); } }
   @media (prefers-reduced-motion: reduce) { .rot-img { transition: none; } .rot-img.on { animation: none; } }
+
+  /* ===== Motion system =====
+     Personality: calm and premium, like a procession, not a party.
+     One easing for almost everything: --ease (fast start, soft landing).
+     Durations: quick 180ms (hover, press) · standard 520ms (entrances) · slow 900ms+ (hero, ambient).
+     One entrance: rise 18px and fade in, staggered 70ms, never more than ~420ms in total.
+     Everything here is off when the visitor prefers reduced motion (the .motion class is only set otherwise). */
+  :root { --ease: cubic-bezier(.2,.7,.2,1); --ease-in: cubic-bezier(.4,0,1,1); --quick: 180ms; --std: 520ms; --slow: 900ms; }
+
+  /* Hero: the logo settles, then the words rise in one after another, then the route draws itself */
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes settle { 0% { opacity: 0; transform: scale(.82) rotate(-8deg); } 70% { opacity: 1; transform: scale(1.03) rotate(1deg); } 100% { opacity: 1; transform: none; } }
+  @keyframes draw { from { stroke-dashoffset: 340; } to { stroke-dashoffset: 0; } }
+  @keyframes pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+  .motion .hero-logo { animation: settle var(--slow) var(--ease) .05s both; }
+  .motion .hero-ml { animation: rise var(--std) var(--ease) .25s both; }
+  .motion .hero h1 { animation: rise var(--std) var(--ease) .33s both; }
+  .motion .hero .tag { animation: rise var(--std) var(--ease) .41s both; }
+  .motion .route { animation: rise var(--std) var(--ease) .49s both; }
+  .motion .hero-actions { animation: rise var(--std) var(--ease) .57s both; }
+  .motion .route .path { stroke-dasharray: 340; animation: draw 1.4s var(--ease) .7s both; }
+  .motion .route .dot { transform-box: fill-box; transform-origin: center; animation: pop .35s var(--ease) .6s both; }
+  .motion .route .dot:not(.home) { animation-delay: 1.9s; }
+  /* once drawn, the route keeps flowing gently from Madikai to the UAE (ambient layer) */
+  @keyframes flow { to { stroke-dashoffset: -22; } }
+  .motion .route .path.flowing { stroke-dasharray: 5 6; animation: flow 1.6s linear infinite; }
+  @keyframes beacon { 0% { box-shadow: 0 0 0 0 rgba(123,198,127,.6); } 100% { box-shadow: 0 0 0 10px rgba(123,198,127,0); } }
+  .motion .hero .since { animation: rise 1.4s var(--ease) .3s both; }
+
+  /* Page banners: same rise, shorter */
+  .motion .page-banner .eyebrow { animation: rise var(--std) var(--ease) .05s both; }
+  .motion .page-banner h1 { animation: rise var(--std) var(--ease) .13s both; }
+  .motion .page-banner .lede { animation: rise var(--std) var(--ease) .21s both; }
+  .motion .page-banner + .kasavu { transform-origin: left; animation: weave 1.1s var(--ease) .15s both; }
+  /* banner glow breathes slowly (ambient) */
+  @keyframes breathe { 0%, 100% { opacity: .75; transform: translateX(0); } 50% { opacity: 1; transform: translateX(-2%); } }
+  .motion .page-banner.has-photo::before { animation: breathe 14s ease-in-out infinite; }
+
+  /* Scroll reveal: cards and blocks rise into place as they enter the screen */
+  .motion :is(.block h2, .block > .wrap > .lede, .facts > div, .pillars li, .mission .quote, .init, .tile, .bearer, .roll, .way, .contact-card, .gallery-grid figure, .events .event, .bearer-tabs) {
+    opacity: 0; transform: translateY(18px);
+    transition: opacity var(--std) var(--ease), transform var(--std) var(--ease), box-shadow var(--quick) var(--ease);
+    transition-delay: var(--d, 0ms);
+  }
+  .motion .in { opacity: 1 !important; transform: none !important; }
+  .motion .init.in:hover, .motion .contact-card.in:hover, .motion .roll.in:hover, .motion .bearer.in:hover { transform: translateY(-4px) !important; transition-delay: 0ms; }
+
+  /* Hover and press: quick, physical feedback (secondary layer) */
+  .init, .contact-card, .roll, .bearer, .way { transition: transform var(--quick) var(--ease), box-shadow var(--quick) var(--ease); }
+  .init:hover, .contact-card:hover, .roll:hover, .bearer:hover { box-shadow: 0 14px 30px -14px rgba(78,13,16,.35); }
+  .way:hover, .motion .way.in:hover { transform: translateX(4px) !important; border-color: rgba(246,179,12,.6); }
+  .btn { transition: background var(--quick) var(--ease), border-color var(--quick) var(--ease), transform var(--quick) var(--ease), box-shadow var(--quick) var(--ease); }
+  .btn.gold:hover { box-shadow: 0 10px 24px rgba(0,0,0,.28); }
+  .btn:active { transform: translateY(0) scale(.97); transition-duration: 90ms; }
+  .tile img { transition: transform .7s var(--ease); }
+  .tile-text b::after { display: inline-block; transition: transform var(--quick) var(--ease); }
+  .tile:hover .tile-text b::after { transform: translateX(5px); }
+  .sv-card .sv-photo img { transition: transform 1.2s var(--ease); }
+  .sv-card:hover .sv-photo img { transform: scale(1.04); }
+  .motion .sv-card.in .badge { animation: pop .4s cubic-bezier(.175,.885,.32,1.275) .45s both; }
+
+  /* Navigation: a gold underline grows from the centre */
+  nav.main a { position: relative; }
+  nav.main a::after { content: ''; position: absolute; left: .7rem; right: .7rem; bottom: .3rem; height: 2px; background: var(--gold); border-radius: 2px; transform: scaleX(0); transition: transform var(--quick) var(--ease); }
+  nav.main a:hover::after { transform: scaleX(1); }
+  nav.main a[aria-current="page"]::after { display: none; }
+  @media (max-width: 860px) { nav.main a::after { display: none; } }
+  .motion nav.main.open { animation: rise .32s var(--ease) both; }
+  .lang-switch { transition: background var(--quick) var(--ease), color var(--quick) var(--ease), transform var(--quick) var(--ease); }
+  .lang-switch:active { transform: scale(.95); }
+
+  /* Header gets a deeper shadow once the page scrolls */
+  header.site { transition: box-shadow .3s var(--ease); }
+  header.site.scrolled { box-shadow: 0 2px 0 var(--gold), 0 10px 24px -12px rgba(0,0,0,.5); }
+
+  /* Office bearers tabs: the new panel rises in */
+  .motion .bearer-panel:not([hidden]) { animation: rise .4s var(--ease) both; }
+
+  /* Gallery lightbox opens with a soft zoom */
+  .motion .lightbox.open { animation: fade .3s var(--ease) both; }
+  .motion .lightbox.open figure { animation: zoomin .42s var(--ease) both; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes zoomin { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }

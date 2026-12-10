@@ -130,6 +130,7 @@ def page(path: str, title: str, main: str, extra: str = '', og_image: str = '/ph
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wdth,wght@75..125,300..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){{document.documentElement.classList.add('motion');setTimeout(function(){{if(!window.mpaMotion)document.documentElement.classList.remove('motion')}},2500)}}</script>
 <link rel="alternate" hreflang="en" href="{path}">
 <link rel="alternate" hreflang="ml" href="{ml_path(path)}">
 </head>
