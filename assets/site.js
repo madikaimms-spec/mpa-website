@@ -102,6 +102,51 @@
         target.append(group);
       }
     }
+    // Past office bearers: one short roll per role (past presidents, secretaries, …), newest first
+    const PAST_ROLES = [
+      ['president', T('Past presidents', 'മുൻ പ്രസിഡന്റുമാർ')],
+      ['secretary', T('Past secretaries', 'മുൻ സെക്രട്ടറിമാർ')],
+      ['treasurer', T('Past treasurers', 'മുൻ ട്രഷറർമാർ')],
+      ['vice_president', T('Past vice presidents', 'മുൻ വൈസ് പ്രസിഡന്റുമാർ')],
+      ['joint_secretary', T('Past joint secretaries', 'മുൻ ജോയിന്റ് സെക്രട്ടറിമാർ')],
+      ['joint_treasurer', T('Past joint treasurers', 'മുൻ ജോയിന്റ് ട്രഷറർമാർ')],
+      ['patrions', T('Past patrons', 'മുൻ രക്ഷാധികാരികൾ')],
+    ];
+    const firstYear = (b) => { const m = String(b.years || '').match(/\d{4}/); return m ? Number(m[0]) : 0; };
+    function rollItem(b) {
+      const li = el('li');
+      if (b.photo_url) {
+        const img = el('img', 'pic');
+        img.src = b.photo_url; img.alt = ''; img.loading = 'lazy'; img.width = 44; img.height = 44;
+        img.addEventListener('error', () => img.replaceWith(fallback(b.name)));
+        li.append(img);
+      } else li.append(fallback(b.name));
+      const txt = el('span', 'who');
+      txt.append(el('span', 'name', b.name));
+      if (b.years) txt.append(el('span', 'term', b.years));
+      li.append(txt);
+      return li;
+    }
+    function renderPast(target, list) {
+      target.textContent = '';
+      if (!list.length) { target.append(el('p', 'bearers-note', T('Past office bearers will be listed here soon.', 'മുൻ ഭാരവാഹികളുടെ വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.'))); return; }
+      const known = new Set(PAST_ROLES.map(([k]) => k));
+      const extra = [...new Set(list.map((b) => b.position).filter((p) => !known.has(p)))]
+        .map((p) => [p, T(`Past ${list.find((b) => b.position === p).position_label || p}`, `മുൻ ${list.find((b) => b.position === p).position_label || p}`)]);
+      const grid = el('div', 'roll-grid');
+      for (const [key, title] of [...PAST_ROLES, ...extra]) {
+        const rows = list.filter((b) => b.position === key).sort((a, b) => firstYear(b) - firstYear(a));
+        if (!rows.length) continue;
+        const box = el('section', 'roll');
+        const h = el('h3', null, title);
+        h.append(el('span', 'count', String(rows.length)));
+        const ol = el('ol');
+        rows.forEach((b) => ol.append(rollItem(b)));
+        box.append(h, ol);
+        grid.append(box);
+      }
+      target.append(grid);
+    }
     try {
       const res = await fetch(API, { headers: { Accept: 'application/json' } });
       if (!res.ok) throw new Error(String(res.status));
@@ -109,7 +154,7 @@
       const present = Array.isArray(data.present) ? data.present : [];
       const past = Array.isArray(data.past) ? data.past : [];
       render(presentEl, present, false, T('Office bearers will be listed here soon.', 'ഭാരവാഹികളുടെ വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.'));
-      render(pastEl, past, true, T('Past office bearers will be listed here soon.', 'മുൻ ഭാരവാഹികളുടെ വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.'));
+      renderPast(pastEl, past);
       tabs[1].textContent = past.length ? `${T('Past', 'മുൻ ഭാരവാഹികൾ')} (${past.length})` : T('Past', 'മുൻ ഭാരവാഹികൾ');
     } catch (e) {
       presentEl.textContent = '';
