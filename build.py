@@ -42,8 +42,26 @@ def strip_intro(html: str) -> tuple[str, str, str]:
     return html, (h2.group(1) if h2 else ''), (lede.group(1) if lede else '')
 
 
+# Background photos for each page banner; they crossfade in turn (see src/site.js).
+BANNER_PHOTOS = {
+    'About us': ['members-group', 'general-body-2025', 'members-families', 'kerala-attire'],
+    'Our initiatives': ['sneha-veedu', 'ambulance', 'gramotsavam-award'],
+    'Office bearers': ['general-body-2025', 'gramotsavam-award', 'members-group'],
+    'Gallery': ['onam-2024-procession', 'gramotsavam-group', 'onam-2025-ghoshayathra', 'gramotsavam-teams'],
+    'Contact us': ['members-families', 'balavedi-2025', 'hero-group'],
+}
+
+def banner_photo(title: str) -> str:
+    photos = [f'/photos/{n}.webp' for n in BANNER_PHOTOS.get(title, [])]
+    if not photos:
+        return ''
+    rotate = f' data-rotate="{",".join(photos[1:])}"' if len(photos) > 1 else ''
+    return f'\n    <img class="banner-photo" src="{photos[0]}" alt="" fetchpriority="high"{rotate}>'
+
 def banner(title: str, lede: str, eyebrow: str = 'Madikai Pravasi Association') -> str:
-    return f'''  <section class="page-banner">
+    photo = banner_photo(title)
+    cls = 'page-banner has-photo' if photo else 'page-banner'
+    return f'''  <section class="{cls}">{photo}
     <div class="wrap">
       <p class="eyebrow">{eyebrow}</p>
       <h1>{title}</h1>

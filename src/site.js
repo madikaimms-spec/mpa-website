@@ -161,3 +161,36 @@
       presentEl.append(el('p', 'bearers-note', T('Office bearers could not be loaded right now. Please check back later.', 'ഭാരവാഹികളുടെ വിവരങ്ങൾ ഇപ്പോൾ ലോഡ് ചെയ്യാനായില്ല. അൽപസമയത്തിന് ശേഷം വീണ്ടും നോക്കുക.')));
     }
   })();
+
+  // Rotating background photos (home hero and page banners): <img data-rotate="/a.webp,/b.webp">
+  (() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const DELAY = 6000;
+    document.querySelectorAll('img[data-rotate]').forEach((first) => {
+      const srcs = [first.getAttribute('src'), ...first.dataset.rotate.split(',').map((s) => s.trim()).filter(Boolean)];
+      if (srcs.length < 2) return;
+      const imgs = [first];
+      first.classList.add('rot-img', 'on');
+      let cur = 0;
+      const load = (i) => new Promise((done) => {
+        if (imgs[i]) return done(imgs[i]);
+        const img = first.cloneNode(false);
+        img.removeAttribute('data-rotate'); img.removeAttribute('fetchpriority');
+        img.classList.remove('on'); img.decoding = 'async';
+        img.addEventListener('load', () => done(img), { once: true });
+        img.addEventListener('error', () => done(null), { once: true });
+        img.src = srcs[i];
+        imgs[i] = img;
+        first.parentNode.insertBefore(img, first.nextSibling);
+      });
+      setInterval(async () => {
+        if (document.hidden) return;
+        const next = (cur + 1) % srcs.length;
+        const img = await load(next);
+        if (!img) { srcs.splice(next, 1); imgs.splice(next, 1); return; }
+        imgs[cur].classList.remove('on');
+        img.classList.add('on');
+        cur = next;
+      }, DELAY);
+    });
+  })();
