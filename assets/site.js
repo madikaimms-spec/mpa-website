@@ -85,7 +85,6 @@
         c.append(img);
       } else c.append(fallback(b.name));
       c.append(el('span', 'role', role(b)), el('span', 'name', b.name));
-      if (b.years) c.append(el('span', 'term', b.years));
       return c;
     }
     function render(target, list, past, emptyText) {
@@ -129,7 +128,6 @@
       } else li.append(fallback(b.name));
       const txt = el('span', 'who');
       txt.append(el('span', 'name', niceName(b.name)));
-      if (b.years) txt.append(el('span', 'term', b.years));
       li.append(txt);
       return li;
     }
