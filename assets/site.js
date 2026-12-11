@@ -113,16 +113,22 @@
       ['patrions', T('Past patrons', 'മുൻ രക്ഷാധികാരികൾ')],
     ];
     const firstYear = (b) => { const m = String(b.years || '').match(/\d{4}/); return m ? Number(m[0]) : 0; };
+    // Names typed in capitals ("PRAMOD BENGALAM") are shown like the others ("Pramod Bengalam").
+    const niceName = (name) => {
+      const s = String(name || '').trim();
+      if (!/[A-Z]/.test(s) || s !== s.toUpperCase()) return s;
+      return s.toLowerCase().replace(/(^|[\s.'-])([a-z])/g, (m, p, c) => p + c.toUpperCase());
+    };
     function rollItem(b) {
       const li = el('li');
       if (b.photo_url) {
         const img = el('img', 'pic');
-        img.src = b.photo_url; img.alt = ''; img.loading = 'lazy'; img.width = 44; img.height = 44;
+        img.src = b.photo_url; img.alt = ''; img.loading = 'lazy'; img.width = 84; img.height = 84;
         img.addEventListener('error', () => img.replaceWith(fallback(b.name)));
         li.append(img);
       } else li.append(fallback(b.name));
       const txt = el('span', 'who');
-      txt.append(el('span', 'name', b.name));
+      txt.append(el('span', 'name', niceName(b.name)));
       if (b.years) txt.append(el('span', 'term', b.years));
       li.append(txt);
       return li;

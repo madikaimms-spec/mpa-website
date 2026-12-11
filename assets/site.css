@@ -315,18 +315,53 @@
   .sv-card { box-shadow: inset 0 0 0 1px rgba(246,179,12,.35); }
   @media (max-width: 860px) { .sv-card .sv-photo { top: auto; aspect-ratio: 4 / 3; } }
 
-  /* Past office bearers: a short roll per role */
-  .roll-grid { margin-top: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr)); gap: 1rem; align-items: start; }
-  .roll { background: var(--cream); border: 1px solid var(--line); border-top: 4px solid var(--leaf); border-radius: 14px; padding: 1.15rem 1.25rem .6rem; min-width: 0; }
-  .roll h3 { margin: 0 0 .35rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; color: var(--maroon); font-size: 1.15rem; font-weight: 650; font-stretch: 105%; line-height: 1.25; }
-  .roll h3 .count { flex-shrink: 0; min-width: 1.8rem; text-align: center; font-size: .85rem; font-weight: 700; color: var(--maroon-3); background: var(--gold-soft); border-radius: 999px; padding: .1rem .55rem; }
-  .roll ol { list-style: none; margin: 0; padding: 0; }
-  .roll li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); gap: .8rem; align-items: center; padding: .65rem 0; border-top: 1px solid var(--line); }
-  .roll li:first-child { border-top: 0; }
-  .roll .pic { width: 2.75rem; height: 2.75rem; border-radius: 50%; object-fit: cover; object-position: top; background: var(--cream-2); box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--gold); }
-  .roll .pic.none { display: grid; place-items: center; color: var(--maroon); font-size: .85rem; font-weight: 700; }
-  .roll .name { display: block; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
-  .roll .term { display: block; color: var(--ink-soft); font-size: .88rem; }
+  /* Past office bearers: a roll of honour, one row of portrait cards per role */
+  .roll-grid { margin-top: 2.25rem; display: grid; gap: clamp(2rem, 4vw, 2.75rem); }
+  .roll { min-width: 0; }
+  .roll h3 {
+    margin: 0 0 1.1rem; display: flex; align-items: center; gap: .75rem;
+    color: var(--maroon); font-size: clamp(1.2rem, 2.2vw, 1.45rem); font-weight: 700; font-stretch: 108%; line-height: 1.2;
+  }
+  /* gold double rule after the title, like the kasavu border */
+  .roll h3::after {
+    content: ''; flex: 1; height: 6px; min-width: 2rem;
+    background: linear-gradient(var(--gold), var(--gold)) 0 0 / 100% 3px no-repeat,
+                linear-gradient(var(--gold-2), var(--gold-2)) 0 5px / 100% 1px no-repeat;
+    opacity: .75;
+  }
+  .roll h3 .count {
+    order: 2; flex-shrink: 0; min-width: 1.9rem; text-align: center; font-size: .82rem; font-weight: 700;
+    color: var(--maroon-3); background: var(--gold-soft); border-radius: 999px; padding: .12rem .6rem;
+  }
+  .roll h3::after { order: 1; }
+  .roll h3 .count { order: 2; }
+  .roll ol {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); gap: 1rem;
+  }
+  .roll li {
+    position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: .7rem;
+    padding: 1.35rem .85rem 1.15rem; border-radius: 16px; min-width: 0;
+    background: linear-gradient(180deg, var(--paper) 0%, var(--cream) 100%);
+    border: 1px solid var(--line); box-shadow: 0 1px 0 rgba(78,13,16,.04);
+    transition: transform var(--quick, 180ms) var(--ease, ease), box-shadow var(--quick, 180ms) var(--ease, ease), border-color var(--quick, 180ms);
+  }
+  .roll li::before { content: ''; position: absolute; left: 22%; right: 22%; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: var(--gold); }
+  .roll li:hover { transform: translateY(-3px); border-color: rgba(246,179,12,.7); box-shadow: 0 14px 26px -16px rgba(78,13,16,.45); }
+  .roll .pic {
+    width: 5.25rem; height: 5.25rem; border-radius: 50%; object-fit: cover; object-position: center 20%;
+    background: var(--cream-2); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--gold), 0 8px 18px -8px rgba(78,13,16,.45);
+  }
+  .roll .pic.none { display: grid; place-items: center; color: var(--maroon); font-size: 1.35rem; font-weight: 700; }
+  .roll .who { display: block; min-width: 0; }
+  .roll .name { display: block; font-weight: 650; font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; }
+  .roll .term { display: block; margin-top: .15rem; color: var(--ink-soft); font-size: .85rem; }
+  @media (max-width: 520px) {
+    .roll ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .roll li { padding: 1.1rem .6rem .95rem; }
+    .roll .pic { width: 4.5rem; height: 4.5rem; }
+    .roll .name { font-size: .95rem; }
+  }
   html[lang="ml"] .roll h3 { font-stretch: 100%; }
 
   /* Page banners: background photo under the maroon wash */
