@@ -220,6 +220,14 @@
   .contact-card p { margin: 0; color: var(--ink-soft); }
   .contact-card a { color: var(--royal); font-weight: 600; }
   .contact-card .reg { margin-top: .5rem; font-size: .92rem; font-weight: 600; color: var(--maroon); }
+  .join-card { grid-column: 1 / -1; border-top-color: var(--maroon); }
+  .contact-links { display: flex; flex-wrap: wrap; gap: .6rem 1.75rem; margin-top: .8rem !important; }
+  .contact-links a { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; }
+  .contact-links a:hover { text-decoration: underline; }
+  .contact-links svg { width: 1.2rem; height: 1.2rem; flex-shrink: 0; }
+  .join-direct { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin: 1rem 0 0; font-weight: 600; }
+  .join-direct a { color: #FBE3C8; }
+  .join-direct a:hover { color: #fff; }
   @media (max-width: 760px) { .contact-grid { grid-template-columns: 1fr; } }
 
 
