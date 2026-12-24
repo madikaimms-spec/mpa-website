@@ -228,6 +228,13 @@
   .join-direct { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin: 1rem 0 0; font-weight: 600; }
   .join-direct a { color: #FBE3C8; }
   .join-direct a:hover { color: #fff; }
+  .wa-btn { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem 1.1rem; border: 0; border-radius: 999px; background: #1F8F4E; color: #fff; font: inherit; font-weight: 650; cursor: pointer; transition: background var(--quick, .15s) ease, transform var(--quick, .15s) ease; }
+  .wa-btn:hover { background: #17733E; }
+  .wa-btn:active { transform: scale(.97); }
+  .wa-btn:focus-visible { outline: 3px solid #F6B30C; outline-offset: 2px; }
+  .wa-btn svg { width: 1.15rem; height: 1.15rem; }
+  .contact-links { align-items: center; }
+  .join-direct { align-items: center; }
   @media (max-width: 760px) { .contact-grid { grid-template-columns: 1fr; } }
 
 

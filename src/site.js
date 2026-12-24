@@ -241,3 +241,11 @@
     // Office bearers and other content that arrives later
     new MutationObserver(watch).observe(document.getElementById('main') || document.body, { childList: true, subtree: true });
   })();
+
+
+// WhatsApp buttons: the number is kept out of the visible page and opened on click.
+document.querySelectorAll('[data-wa]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    window.open('https://wa.me/' + atob(b.getAttribute('data-wa')), '_blank', 'noopener');
+  });
+});
