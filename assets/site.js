@@ -184,9 +184,9 @@
     };
     const role = (m) => (ML && ROLE_ML[m.position]) || String(m.position_label || '').replace(' (Invitee)', '');
     const GROUPS = [
+      [['patrions'], T('Patrons (invitees)', 'രക്ഷാധികാരികൾ (ക്ഷണിതാക്കൾ)')],
       [['president', 'secretary', 'treasurer'], T('Office bearers', 'ഭാരവാഹികൾ')],
       [['vice_president', 'joint_secretary', 'joint_treasurer'], T('Deputy office bearers', 'ഉപഭാരവാഹികൾ')],
-      [['patrions'], T('Patrons (invitees)', 'രക്ഷാധികാരികൾ (ക്ഷണിതാക്കൾ)')],
       [null, T('Central Committee members', 'കേന്ദ്ര കമ്മിറ്റി അംഗങ്ങൾ')],
     ];
     const known = new Set(GROUPS.flatMap(([k]) => k || []));
