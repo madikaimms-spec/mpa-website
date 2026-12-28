@@ -53,8 +53,9 @@
     const presentEl = document.getElementById('bearers-present');
     if (!presentEl) return;
     const pastEl = document.getElementById('bearers-past');
-    const tabs = [document.getElementById('tab-present'), document.getElementById('tab-past')];
-    const panels = [presentEl, pastEl];
+    const centralEl = document.getElementById('bearers-central');
+    const tabs = [document.getElementById('tab-present'), document.getElementById('tab-past'), document.getElementById('tab-central')].filter(Boolean);
+    const panels = [presentEl, pastEl, centralEl].filter(Boolean);
     function select(i, focus) {
       tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; panels[j].hidden = i !== j; });
       if (focus) tabs[i].focus();
@@ -62,7 +63,8 @@
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => select(i));
       t.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); select((i + 1) % 2, true); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); select((i + 1) % tabs.length, true); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); select((i + tabs.length - 1) % tabs.length, true); }
       });
     });
 
@@ -71,7 +73,7 @@
       ['deputy', T('Deputy office bearers', 'ഉപഭാരവാഹികൾ'), T('Past deputy office bearers', 'മുൻ ഉപഭാരവാഹികൾ')],
       ['patron', T('Patrons', 'രക്ഷാധികാരികൾ'), T('Past patrons', 'മുൻ രക്ഷാധികാരികൾ')],
     ];
-    const ROLE_ML = { president: 'പ്രസിഡന്റ്', secretary: 'സെക്രട്ടറി', treasurer: 'ട്രഷറർ', vice_president: 'വൈസ് പ്രസിഡന്റ്', joint_secretary: 'ജോയിന്റ് സെക്രട്ടറി', joint_treasurer: 'ജോയിന്റ് ട്രഷറർ', patrions: 'രക്ഷാധികാരി' };
+    const ROLE_ML = { president: 'പ്രസിഡന്റ്', secretary: 'സെക്രട്ടറി', treasurer: 'ട്രഷറർ', vice_president: 'വൈസ് പ്രസിഡന്റ്', joint_secretary: 'ജോയിന്റ് സെക്രട്ടറി', joint_treasurer: 'ജോയിന്റ് ട്രഷറർ', patrions: 'രക്ഷാധികാരി', central_committee: 'കേന്ദ്ര കമ്മിറ്റി അംഗം' };
     const role = (b) => (ML && ROLE_ML[b.position]) || b.position_label;
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -163,6 +165,68 @@
     } catch (e) {
       presentEl.textContent = '';
       presentEl.append(el('p', 'bearers-note', T('Office bearers could not be loaded right now. Please check back later.', 'ഭാരവാഹികളുടെ വിവരങ്ങൾ ഇപ്പോൾ ലോഡ് ചെയ്യാനായില്ല. അൽപസമയത്തിന് ശേഷം വീണ്ടും നോക്കുക.')));
+    }
+  })();
+
+  // Central Committee: public, read-only list from the member portal (third tab on the office bearers page)
+  (async () => {
+    const el = document.getElementById('bearers-central');
+    if (!el) return;
+    const tab = document.getElementById('tab-central');
+    const API = 'https://mms.madikaipravasi.org/api/public/central-committee';
+    const ROLE_ML = { president: 'പ്രസിഡന്റ്', secretary: 'സെക്രട്ടറി', treasurer: 'ട്രഷറർ', vice_president: 'വൈസ് പ്രസിഡന്റ്', joint_secretary: 'ജോയിന്റ് സെക്രട്ടറി', joint_treasurer: 'ജോയിന്റ് ട്രഷറർ', patrions: 'രക്ഷാധികാരി', central_committee: 'കേന്ദ്ര കമ്മിറ്റി അംഗം' };
+    const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+    const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+    const niceName = (name) => {
+      const s = String(name || '').trim();
+      if (!/[A-Z]/.test(s) || s !== s.toUpperCase()) return s;
+      return s.toLowerCase().replace(/(^|[\s.'-])([a-z])/g, (m, p, c) => p + c.toUpperCase());
+    };
+    const role = (m) => (ML && ROLE_ML[m.position]) || String(m.position_label || '').replace(' (Invitee)', '');
+    const GROUPS = [
+      [['president', 'secretary', 'treasurer'], T('Office bearers', 'ഭാരവാഹികൾ')],
+      [['vice_president', 'joint_secretary', 'joint_treasurer'], T('Deputy office bearers', 'ഉപഭാരവാഹികൾ')],
+      [['patrions'], T('Patrons (invitees)', 'രക്ഷാധികാരികൾ (ക്ഷണിതാക്കൾ)')],
+      [null, T('Central Committee members', 'കേന്ദ്ര കമ്മിറ്റി അംഗങ്ങൾ')],
+    ];
+    const known = new Set(GROUPS.flatMap(([k]) => k || []));
+    function card(m) {
+      const c = mk('article', 'bearer');
+      const name = niceName(m.name);
+      if (m.photo_url) {
+        const img = mk('img', 'pic');
+        img.src = m.photo_url; img.alt = name; img.loading = 'lazy'; img.width = 104; img.height = 104;
+        img.addEventListener('error', () => { const f = mk('span', 'pic none', initials(name)); f.setAttribute('aria-hidden', 'true'); img.replaceWith(f); });
+        c.append(img);
+      } else { const f = mk('span', 'pic none', initials(name)); f.setAttribute('aria-hidden', 'true'); c.append(f); }
+      c.append(mk('span', 'role', role(m)), mk('span', 'name', name));
+      return c;
+    }
+    try {
+      const res = await fetch(API, { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json();
+      const list = Array.isArray(data.members) ? data.members : [];
+      el.textContent = '';
+      if (!data.committee || !list.length) {
+        el.append(mk('p', 'bearers-note', T('The Central Committee will be listed here soon.', 'കേന്ദ്ര കമ്മിറ്റി വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.')));
+        return;
+      }
+      if (tab) tab.textContent = `${T('Central Committee', 'കേന്ദ്ര കമ്മിറ്റി')} ${data.committee.years}`;
+      el.append(mk('p', 'bearers-note', `${T('Central Committee', 'കേന്ദ്ര കമ്മിറ്റി')} ${data.committee.years} · ${list.length} ${T('members', 'അംഗങ്ങൾ')}`));
+      for (const [keys, title] of GROUPS) {
+        const rows = list.filter((m) => (keys ? keys.includes(m.position) : !known.has(m.position)));
+        if (!rows.length) continue;
+        const group = mk('div', 'bearer-group');
+        group.append(mk('h3', null, title));
+        const grid = mk('div', 'bearer-grid');
+        rows.forEach((m) => grid.append(card(m)));
+        group.append(grid);
+        el.append(group);
+      }
+    } catch (e) {
+      el.textContent = '';
+      el.append(mk('p', 'bearers-note', T('The Central Committee could not be loaded right now. Please check back later.', 'കേന്ദ്ര കമ്മിറ്റി വിവരങ്ങൾ ഇപ്പോൾ ലോഡ് ചെയ്യാനായില്ല. അൽപസമയത്തിന് ശേഷം വീണ്ടും നോക്കുക.')));
     }
   })();
 
