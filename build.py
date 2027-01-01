@@ -107,7 +107,7 @@ FOOTER = '''<div class="kasavu" aria-hidden="true"></div>
       <a href="/about">About</a><a href="/office-bearers">Office bearers</a><a href="/gallery">Gallery</a><a href="/contact">Contact</a>
     </nav>
   </div>
-  <p class="credit">Software design and implementation by USA MDK</p>
+  <p class="credit">Software design and implementation by Unni MDK</p>
 </footer>
 '''
 
